@@ -73,7 +73,7 @@ func TestIsBlockedRefererIPv6(t *testing.T) {
 
 func TestBlockedReferersFromConfig(t *testing.T) {
 	got := blockedReferersFromConfig([]byte("example.com\nbylampa.online\n"))
-	want := append(append([]string(nil), defaultBlockedReferers...), "example.com")
+	want := append(append([]string(nil), defaultBlockedReferers...), "example.com", "bylampa.online")
 	if len(got) != len(want) {
 		t.Fatalf("blockedReferersFromConfig() = %v, want %v", got, want)
 	}

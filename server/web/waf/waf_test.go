@@ -217,7 +217,7 @@ func TestMiddlewareWhitelistIPv6(t *testing.T) {
 	})
 }
 
-func TestMiddlewareWhitelistDoesNotBypassDefaultReferer(t *testing.T) {
+func TestMiddlewareAllowsPreviouslyBlockedReferer(t *testing.T) {
 	withTestWAFDB(t, func(dir string) {
 		if err := settings.SetWAFConfig(settings.WAFConfig{Whitelist: []string{"127.0.0.1"}}); err != nil {
 			t.Fatal(err)
@@ -230,11 +230,11 @@ func TestMiddlewareWhitelistDoesNotBypassDefaultReferer(t *testing.T) {
 
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
 		req.RemoteAddr = "127.0.0.1:9999"
-		req.Header.Set("Referer", "https://"+defaultBlockedReferers[0]+"/embed")
+		req.Header.Set("Referer", "https://bylampa.online/embed")
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, req)
-		if w.Code != http.StatusForbidden {
-			t.Fatalf("whitelisted IP with default blocked referer status=%d want 403", w.Code)
+		if w.Code != http.StatusOK {
+			t.Fatalf("whitelisted IP with previously blocked referer status=%d want 200", w.Code)
 		}
 
 		reqOK := httptest.NewRequest(http.MethodGet, "/", nil)
